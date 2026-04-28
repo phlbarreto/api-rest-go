@@ -30,7 +30,7 @@ func HandleTasks(w http.ResponseWriter, r *http.Request) {
 			errorMessage := []byte(`
 			{
 				"error": "Campo título não enviado.",
-				"action": "Envie 'titulo' com no corpo da requisição"
+				"action": "Envie 'titulo' no corpo da requisição."
 			}
 			`)
 			w.WriteHeader(http.StatusBadRequest)
@@ -80,7 +80,7 @@ func HandleTaskByID(w http.ResponseWriter, r *http.Request) {
 
 		if !body.Concluida && (body.Titulo == "" || strings.TrimSpace(body.Titulo) == "") {
 			w.WriteHeader(http.StatusBadRequest)
-			w.Write([]byte(`{"error": "Nenhum campo enviado", "action": "Envie 'titulo' ou 'concluida' para atualizar a tarefa"}`))
+			w.Write([]byte(`{"error": "Nenhum campo enviado.", "action": "Envie 'titulo' ou 'concluida' no corpo da requisição para atualizar a tarefa."}`))
 			return
 		}
 
