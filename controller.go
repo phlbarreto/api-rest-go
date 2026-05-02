@@ -27,12 +27,7 @@ func HandleTasks(w http.ResponseWriter, r *http.Request) {
 		defer r.Body.Close()
 
 		if task.Titulo == "" || strings.TrimSpace(task.Titulo) == "" {
-			errorMessage := []byte(`
-			{
-				"error": "Campo título não enviado.",
-				"action": "Envie 'titulo' no corpo da requisição."
-			}
-			`)
+			errorMessage := []byte(`{"error": "Campo título não enviado.","action": "Envie 'titulo' no corpo da requisição."}`)
 			w.WriteHeader(http.StatusBadRequest)
 			w.Write(errorMessage)
 			return
@@ -69,6 +64,7 @@ func HandleTaskByID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !found {
+		w.WriteHeader(http.StatusNotFound)
 		message := fmt.Sprintf("Não foi encontrada nenhuma tarefa com o id %v.", id)
 		w.Write([]byte(message))
 		return
