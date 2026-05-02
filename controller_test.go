@@ -14,8 +14,8 @@ func makeRequest(method, path string, body io.Reader) *http.Response {
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 	mux := http.NewServeMux()
-	mux.HandleFunc("/tasks", HandleTasks)
-	mux.HandleFunc("/tasks/{id}", HandleTaskByID)
+	mux.HandleFunc("/tasks", Methods([]string{"GET", "POST"}, HandleTasks))
+	mux.HandleFunc("/tasks/{id}", Methods([]string{"PUT", "DELETE"}, HandleTaskByID))
 	mux.ServeHTTP(w, req)
 	return w.Result()
 }
@@ -34,15 +34,10 @@ func TestGetTasksVazio(t *testing.T) {
 		t.Errorf("esperado 200, obteve %d", resp.StatusCode)
 	}
 	body, _ := io.ReadAll(resp.Body)
-	var result []Task
-	json.Unmarshal(body, &result)
-	if len(result) != 0 {
-		t.Errorf("esperado zero e obteve %d", len(result))
-	}
 	bodyMessage := string(body)
-	message := "Nenhuma tarefa encontrada :("
-	if bodyMessage != message {
-		t.Errorf("esperado %s, recebido %s", message, bodyMessage)
+	expectedMessage := "Nenhuma tarefa encontrada :("
+	if bodyMessage != expectedMessage {
+		t.Errorf("esperado %s, recebido %s", expectedMessage, bodyMessage)
 	}
 }
 
@@ -225,5 +220,37 @@ func TestDeleteTaskIdInexistente(t *testing.T) {
 	expectedMessage := "Não foi encontrada nenhuma tarefa com o id 10."
 	if respBody != expectedMessage {
 		t.Errorf("esperado '%s', recebido '%s'", expectedMessage, respBody)
+	}
+}
+
+func TestMethodNotAllowedHandleTask(t *testing.T) {
+	resetState(false)
+	resp := makeRequest("PUT", "/tasks", nil)
+
+	if resp.StatusCode != http.StatusMethodNotAllowed {
+		t.Errorf("esperado 405, recebido %d", resp.StatusCode)
+	}
+
+	respBody, _ := io.ReadAll(resp.Body)
+	respMessage := string(respBody)
+	expectedMessage := "Método não permitido! Use 'GET' ou 'POST' apenas."
+	if respMessage != expectedMessage {
+		t.Errorf("esperado '%s', recebido '%s'", expectedMessage, respMessage)
+	}
+}
+
+func TestMethodNotAllowedHandleTaskById(t *testing.T) {
+	resetState(false)
+	resp := makeRequest("PATCH", "/tasks/1", nil)
+
+	if resp.StatusCode != http.StatusMethodNotAllowed {
+		t.Errorf("esperado 405, recebido %d", resp.StatusCode)
+	}
+
+	respBody, _ := io.ReadAll(resp.Body)
+	respMessage := string(respBody)
+	expectedMessage := "Método não permitido! Use 'PUT' ou 'DELETE' apenas."
+	if respMessage != expectedMessage {
+		t.Errorf("esperado '%s', recebido '%s'", expectedMessage, respMessage)
 	}
 }
