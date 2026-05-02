@@ -1,6 +1,9 @@
 # API REST GO
 
 ## API REST para controle de tarefas - Estudo da linguagem Go
+
+100% de cobertuda de testes automatizados
+
 ---
 ### Endpoints:
 
